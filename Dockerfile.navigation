@@ -1,0 +1,28 @@
+FROM nvidia/cuda:12.1.0-cudnn8-runtime-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y \
+    python3.10 python3-pip python3.10-dev \
+    build-essential cmake git \
+    libgl1-mesa-glx libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN ln -s /usr/bin/python3.10 /usr/bin/python
+
+RUN pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+
+COPY . /app
+
+# DPVO needed for live relocalization
+RUN cd REPOS/DPVO && pip install -e .
+
+RUN pip install networkx pytorch-mppi transformers \
+                opentelemetry-sdk opentelemetry-exporter-otlp \
+                pyyaml aiohttp requests
+
+# scene_graph.pkl and goal_node.json are mounted from the reconstruction container output
+VOLUME ["/data"]
+
+CMD ["python", "navigate.py", "--graph", "/data/scene_graph.pkl", "--goal", "/data/goal_node.json"]

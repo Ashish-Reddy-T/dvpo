@@ -10,3 +10,40 @@ numpy==1.26.4
 pynput
 h5py==3.11.0
 matplotlib
+
+# --- SOTA pipeline (installed in rover_env) ---
+torch
+torchvision
+torchaudio
+
+# Repos installed as editable packages (pip install -e REPOS/sam3 and REPOS/Depth-Anything-3)
+# sam3
+# depth-anything-3
+
+# Perception & mapping
+open3d
+einops
+trimesh
+e3nn
+omegaconf
+evo
+
+# Target localization
+open_clip_torch
+transformers
+lpips
+
+# Planning
+networkx
+
+# Motion control
+pytorch-mppi
+
+# Telemetry
+opentelemetry-sdk
+opentelemetry-exporter-otlp
+
+# NOTE: The following require CUDA and must be installed on the cloud Linux host only:
+#   DPVO (REPOS/DPVO) — pip install -e REPOS/DPVO  (needs nvcc + CUDA toolkit)
+#   xformers             — pip install xformers       (for DA3 on cloud)
+#   pycolmap             — install via cmake/pip after COLMAP system install

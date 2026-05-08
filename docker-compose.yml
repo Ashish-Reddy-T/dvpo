@@ -1,16 +1,32 @@
-version: '3.8'
+version: "3.9"
 
 services:
-  app:
-    build: .
+  reconstruction:
+    build:
+      context: .
+      dockerfile: Dockerfile.reconstruction
+    runtime: nvidia
     environment:
-      - DEBUG=true
-      - BOT_SLUG=yout-bot-name
-      - SDK_API_TOKEN=y0ur4p1tok3n
-      - CHROME_EXECUTABLE_PATH=/usr/bin/chromium
-      - MAP_ZOOM_LEVEL=18
-    ports:
-      - "8000:8000"
-      - "9222:9222"
+      - NVIDIA_VISIBLE_DEVICES=all
     volumes:
-      - ./screenshots:/app/screenshots
+      - ./data:/data          # shared volume for HDF5 logs and outputs
+    command: >
+      python reconstruct.py
+        --log /data/exploration.h5
+        --target /data/target.jpg
+    profiles: ["offline"]     # run with: docker compose --profile offline up
+
+  navigation:
+    build:
+      context: .
+      dockerfile: Dockerfile.navigation
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+    volumes:
+      - ./data:/data          # reads scene_graph.pkl and goal_node.json
+    command: >
+      python navigate.py
+        --graph /data/scene_graph.pkl
+        --goal  /data/goal_node.json
+    profiles: ["live"]        # run with: docker compose --profile live up
